@@ -35,6 +35,7 @@ final class Project {
     final JavaClasses classes;
     /** The same classes with the tests, or null when the tests are not compiled. */
     final JavaClasses withTests;
+    final Path root;
     final String base;
     final Style style;
     /** Classes outside the root package: they are not analysed. */
@@ -42,15 +43,20 @@ final class Project {
     /** Package patterns of each layer, as ArchUnit understands them. */
     final Map<Layer, List<String>> patterns = new EnumMap<>(Layer.class);
 
+    /** Package names end up in the generated test. A JAR can hold any name, so others are left out. */
+    private static final String NAME = "([\\p{L}_$][\\p{L}\\p{N}_$]*(\\.[\\p{L}_$][\\p{L}\\p{N}_$]*)*)?";
+
     Project(Path root, String base, Style style) throws IOException {
+        this.root = root;
         List<Path> places = places(root, "main"), tests = places(root, "test");
         if (places.isEmpty()) throw new IllegalArgumentException("Aucune classe compilée dans " + root + ". Compile d'abord le projet : mvn compile ou gradle classes");
         JavaClasses all = new ClassFileImporter().withImportOption(new ImportOption.DoNotIncludeTests()).importPaths(places.stream().filter(Files::isDirectory).toList());
         if (Files.isRegularFile(places.get(0))) try (java.util.jar.JarFile jar = new java.util.jar.JarFile(places.get(0).toFile())) { all = new ClassFileImporter().withImportOption(new ImportOption.DoNotIncludeTests()).importJar(jar); }
         this.base = base != null ? base : commonPackage(all);
+        if (!this.base.matches(NAME)) throw new IllegalArgumentException("Nom de package invalide : " + this.base);
         String prefix = this.base.isEmpty() ? "" : this.base + ".";
         var ours = new com.tngtech.archunit.base.DescribedPredicate<JavaClass>("project classes") {
-            @Override public boolean test(JavaClass c) { return c.getPackageName().equals(Project.this.base) || c.getPackageName().startsWith(prefix); }
+            @Override public boolean test(JavaClass c) { return (c.getPackageName().equals(Project.this.base) || c.getPackageName().startsWith(prefix)) && c.getPackageName().matches(NAME); }
         };
         classes = all.that(ours);
         withTests = tests.isEmpty() ? null : new ClassFileImporter().importPaths(Stream.concat(places.stream(), tests.stream()).toList()).that(ours);

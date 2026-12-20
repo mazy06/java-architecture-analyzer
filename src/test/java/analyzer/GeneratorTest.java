@@ -161,6 +161,18 @@ class GeneratorTest {
         assertEquals(2, run("--style", "ronde"));
     }
 
+    @Test void aPackageNameCannotInjectCode() throws Exception {
+        Path root = project("com.acme.good.A", "public class A {}", "com.acme.good.B", "public class B {}", "com.acme.evil.service.C", "public class C {}").root;
+        Path c = root.resolve("target/classes/com/acme/evil/service/C.class");
+        // A compiler refuses such a name, a hand-made class file does not.
+        Files.write(c, new String(Files.readAllBytes(c), StandardCharsets.ISO_8859_1).replace("com/acme/evil/", "com/acme/e\"<l/").getBytes(StandardCharsets.ISO_8859_1));
+        Project p = new Project(root, "com.acme", null);
+        assertEquals(2, p.classes.size());
+        assertEquals(1, p.ignored);
+        assertThrows(IllegalArgumentException.class, () -> new Project(root, "com.acme\"; }", null));
+        assertEquals("\"a\\\"\\\\\"", Rules.quote("a\"\\"));
+    }
+
     @Test void theReportCannotBeBrokenByItsData() { assertEquals("{\"a\":[\"\\\"\\\\\\u000a\",1,true]}", Report.json(Map.of("a", List.of("\"\\\n", 1, true)))); }
 
     private static int run(String... args) { PrintStream none = new PrintStream(OutputStream.nullOutputStream()); return Main.run(args, none, none); }

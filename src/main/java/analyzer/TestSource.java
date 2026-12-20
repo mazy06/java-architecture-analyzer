@@ -17,7 +17,7 @@ final class TestSource {
         return "    @ArchTest\n    static final ArchRule " + r.id + " =\n        " + (freeze ? "freeze(" + code + ")" : code) + ";\n";
     }
 
-    static String helper(Rule r) { return r.helper == null ? "" : r.helper.stripIndent().indent(4); }
+    static String helper(Rule r) { return r.helper == null ? "" : r.helper.stripTrailing().stripIndent().indent(4); }
 
     /** @param freeze puts today's violations aside for the rules that have some */
     static String of(String base, List<Rule> rules, boolean freeze) {

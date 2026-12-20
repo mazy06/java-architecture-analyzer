@@ -227,6 +227,6 @@ final class Rules {
         return s;
     }
 
-    static String quote(String s) { return "\"" + s + "\""; }
+    static String quote(String s) { return "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "\\r") + "\""; }
     private static String list(String[] s) { return Arrays.stream(s).map(Rules::quote).collect(Collectors.joining(", ")); }
 }
