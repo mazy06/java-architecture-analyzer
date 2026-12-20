@@ -9,9 +9,11 @@
 [Installation](#installation) · [Utilisation](#utilisation) · [Règles](#règles) · [Limites](#limites)
 
 [![build](https://github.com/mazy06/java-architecture-analyzer/actions/workflows/build.yml/badge.svg)](https://github.com/mazy06/java-architecture-analyzer/actions/workflows/build.yml)
+[![version](https://img.shields.io/github/v/release/mazy06/java-architecture-analyzer?label=version)](https://github.com/mazy06/java-architecture-analyzer/releases/latest)
 ![Java 17+](https://img.shields.io/badge/Java-17%2B-orange)
 ![ArchUnit](https://img.shields.io/badge/test-ArchUnit-14213d)
 ![macOS · Windows · Linux](https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-lightgrey)
+[![Licence MIT](https://img.shields.io/badge/licence-MIT-lightgrey)](LICENSE)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/apercu-sombre.png">
@@ -44,29 +46,27 @@ L'analyseur lit les classes compilées, reconnaît l'architecture du projet et v
 
 ## Installation
 
-Il faut Java 17 ou plus, et Maven pour construire le fichier JAR.
+Il faut Java 17 ou plus. Télécharge `java-architecture-analyzer.jar` depuis la [dernière version](https://github.com/mazy06/java-architecture-analyzer/releases/latest), ou en ligne de commande :
 
 ```bash
-git clone https://github.com/mazy06/java-architecture-analyzer.git
-cd java-architecture-analyzer
-mvn package
+curl -LO https://github.com/mazy06/java-architecture-analyzer/releases/latest/download/java-architecture-analyzer.jar
 ```
 
-Le résultat est `target/java-architecture-analyzer.jar`. Il fonctionne seul, sur macOS, Windows et Linux.
+Ce fichier fonctionne seul, sur macOS, Windows et Linux.
 
 ## Utilisation
 
 Compile d'abord ton projet, avec ses tests : `mvn test-compile` ou `gradle testClasses`. Puis :
 
 ```bash
-java -jar target/java-architecture-analyzer.jar ~/mon-projet
+java -jar java-architecture-analyzer.jar ~/mon-projet
 ```
 
 Ouvre ensuite `rapport-architecture.html`. Pour essayer tout de suite, le dossier `examples/boutique` contient une application avec des défauts volontaires :
 
 ```bash
 mvn -f examples/boutique/pom.xml test-compile
-java -jar target/java-architecture-analyzer.jar examples/boutique
+java -jar java-architecture-analyzer.jar examples/boutique
 ```
 
 | Option | Effet |
@@ -84,8 +84,8 @@ java -jar target/java-architecture-analyzer.jar examples/boutique
 Garde un rapport, puis compare le projet avec lui quelques semaines plus tard :
 
 ```bash
-java -jar target/java-architecture-analyzer.jar ~/mon-projet --output mars.html
-java -jar target/java-architecture-analyzer.jar ~/mon-projet --output avril.html --compare mars.html
+java -jar java-architecture-analyzer.jar ~/mon-projet --output mars.html
+java -jar java-architecture-analyzer.jar ~/mon-projet --output avril.html --compare mars.html
 ```
 
 Le nouveau rapport contient une page **Évolution**, avec les classes corrigées et les nouveaux écarts de chaque règle.
@@ -146,5 +146,11 @@ Un signal indique où regarder, sans prouver une erreur. Il apparaît dans le ra
 ## Développement
 
 ```bash
-mvn test
+mvn package
 ```
+
+Le résultat est `target/java-architecture-analyzer.jar`.
+
+## Licence
+
+[MIT](LICENSE)
