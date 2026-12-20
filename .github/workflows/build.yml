@@ -1,0 +1,29 @@
+name: build
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven
+      - run: mvn -B package
+      - run: mvn -B -f examples/boutique/pom.xml test-compile
+      - run: java -jar target/java-architecture-analyzer.jar examples/boutique --output rapport.html --test examples/boutique/src/test/java
+      - run: mvn -B -f examples/boutique/pom.xml test
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'macOS'
+        with:
+          name: java-architecture-analyzer
+          path: target/java-architecture-analyzer.jar

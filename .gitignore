@@ -1,0 +1,6 @@
+target/
+.idea/
+*.iml
+.DS_Store
+archunit_store/
+rapport-architecture.html
