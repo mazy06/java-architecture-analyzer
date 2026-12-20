@@ -20,7 +20,7 @@
   <img src="docs/apercu-clair.png" alt="Vue d'ensemble : chiffres du projet, carte des couches avec les liens interdits en rouge, et points à corriger en premier" width="850">
 </picture>
 
-[Application de bureau](https://github.com/mazy06/java-architecture-analyzer/releases/tag/desktop-1.0.0) · [Code signing policy](CODE_SIGNING.md)
+[Application de bureau](https://github.com/mazy06/java-architecture-analyzer/releases/tag/desktop-1.1.0) · [Code signing policy](CODE_SIGNING.md)
 
 </div>
 
