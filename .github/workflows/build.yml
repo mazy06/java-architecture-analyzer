@@ -21,6 +21,7 @@ jobs:
       - run: mvn -B package
       - run: mvn -B -f examples/boutique/pom.xml test-compile
       - run: java -jar target/java-architecture-analyzer.jar examples/boutique --output rapport.html --test examples/boutique/src/test/java
+      - run: java -jar target/java-architecture-analyzer.jar examples/boutique --output evolution.html --compare rapport.html --no-regression
       - run: mvn -B -f examples/boutique/pom.xml test
       - uses: actions/upload-artifact@v4
         if: runner.os == 'macOS'

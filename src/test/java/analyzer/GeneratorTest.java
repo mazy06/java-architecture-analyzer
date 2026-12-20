@@ -154,6 +154,23 @@ class GeneratorTest {
         assertEquals(2, run(args));
     }
 
+    @Test void comparesWithAnOlderReport() throws Exception {
+        String api = "@org.springframework.web.bind.annotation.RestController public class %s { com.acme.repository.Stock s; }", stock = "@org.springframework.stereotype.Repository public class Stock {}";
+        Path before = project("com.acme.web.AController", api.formatted("AController"), "com.acme.web.BController", api.formatted("BController"), "com.acme.repository.Stock", stock, "com.acme.service.S", "public class S {}").root;
+        Path after = project("com.acme.web.AController", api.formatted("AController"), "com.acme.web.CController", "public class CController {}", "com.acme.repository.Stock", stock, "com.acme.service.S", "public class S { com.acme.web.AController a; }").root;
+        Path html = dir.resolve("rapport.html"), newer = dir.resolve("plus-tard.html");
+        assertEquals(0, run(before.toString(), "--output", html.toString()));
+        Snapshot old = Snapshot.read(html);
+        assertEquals(Set.of("com.acme.web.AController", "com.acme.web.BController"), old.rules.get("controllers_sans_repositories").offenders());
+        assertEquals(1, run(after.toString(), "--output", newer.toString(), "--compare", html.toString(), "--no-regression"), "un service utilise le web : c'est nouveau");
+        assertTrue(Files.readString(newer).contains("\"linksAdded\":[\"service → web\"]"));
+        Map<String, Snapshot.Change> changes = Snapshot.read(newer).since(old).stream().collect(Collectors.toMap(Snapshot.Change::id, c -> c));
+        assertEquals(List.of("com.acme.web.BController"), changes.get("controllers_sans_repositories").fixed());
+        assertEquals(List.of("com.acme.service.S"), changes.get("services_sans_web").added());
+        assertEquals(0, run(after.toString(), "--output", newer.toString(), "--compare", newer.toString(), "--no-regression"), "même projet : rien ne change");
+        assertEquals(2, run(after.toString(), "--compare", Files.writeString(dir.resolve("autre.html"), "<html>").toString()));
+    }
+
     @Test void explainsWhatIsMissing() throws Exception {
         Path empty = Files.createDirectories(dir.resolve("empty/src"));
         assertTrue(assertThrows(IllegalArgumentException.class, () -> new Project(empty.getParent(), null, null)).getMessage().contains("mvn compile"));

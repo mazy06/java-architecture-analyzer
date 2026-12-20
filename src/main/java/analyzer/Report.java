@@ -27,9 +27,9 @@ final class Report {
     }
 
     /** ArchUnit stops at 100 cycles and also counts the long ones. The report counts the shortest cycle of each link. */
-    private static int count(Rule r, Graph packages) { return r.id.equals("aucun_cycle") ? packages.cycles().size() : r.violations; }
+    static int count(Rule r, Graph packages) { return r.id.equals("aucun_cycle") ? packages.cycles().size() : r.violations; }
 
-    static String html(Project p, List<Rule> rules, Graph packages, Graph rooms) throws IOException {
+    static String html(Project p, List<Rule> rules, Graph packages, Graph rooms, Snapshot now, Snapshot old) throws IOException {
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("base", p.base);
         data.put("modules", p.modulesWithRepositories());
@@ -57,9 +57,10 @@ final class Report {
         data.put("freeze", TestSource.FREEZE);
         data.put("properties", TestSource.PROPERTIES);
         data.put("archunit", TestSource.VERSION);
+        if (old != null) data.put("since", now.compared(old));
         String page;
         try (InputStream in = Report.class.getResourceAsStream("/report.html")) { page = new String(in.readAllBytes(), StandardCharsets.UTF_8); }
-        return page.replace("\"{{data}}\"", json(data).replace("<", "\\u003c"));
+        return page.replace("\"{{data}}\"", json(data).replace("<", "\\u003c")).replace("{{etat}}", now.block());
     }
 
     private static Map<String, Object> graph(Graph g) {

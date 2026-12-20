@@ -32,6 +32,7 @@ L'analyseur lit les classes compilées, reconnaît l'architecture du projet et v
 - **Matrice des dépendances** et **mesures** par package : instabilité, abstraction, équilibre.
 - **Cycles**, avec le lien le plus simple à couper.
 - **Règles** expliquées chacune par un schéma, avec les classes de ton projet.
+- **Évolution** : compare deux rapports pour voir les règles qui progressent et celles qui se dégradent.
 - **Test ArchUnit** prêt à copier. Les écarts déjà présents sont mis de côté : seuls les nouveaux font échouer le build.
 - **Trois styles reconnus** : en couches, hexagonal et par fonctionnalité.
 - **Rapport dans un seul fichier HTML**, clair ou sombre. Rien n'est envoyé sur Internet.
@@ -72,9 +73,27 @@ java -jar target/java-architecture-analyzer.jar examples/boutique
 |---|---|
 | `--output FICHIER` | Nom du rapport (par défaut `rapport-architecture.html`) |
 | `--test DOSSIER` | Écrit aussi `ArchitectureTest.java`, par exemple dans `src/test/java` |
+| `--compare FICHIER` | Rapport plus ancien à comparer avec le projet actuel |
+| `--no-regression` | Avec `--compare`, code de sortie 1 si une règle est moins respectée qu'avant |
 | `--package NOM` | Package racine, s'il est mal reconnu |
 | `--style S` | `couches`, `hexagonale` ou `fonctionnalite`, si l'architecture est mal reconnue |
 | `--strict` | Les écarts déjà présents font échouer le test généré |
+
+### Suivre les progrès
+
+Garde un rapport, puis compare le projet avec lui quelques semaines plus tard :
+
+```bash
+java -jar target/java-architecture-analyzer.jar ~/mon-projet --output mars.html
+java -jar target/java-architecture-analyzer.jar ~/mon-projet --output avril.html --compare mars.html
+```
+
+Le nouveau rapport contient une page **Évolution**, avec les classes corrigées et les nouveaux écarts de chaque règle.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/evolution-sombre.png">
+  <img src="docs/evolution-clair.png" alt="Page Évolution : pour chaque règle, le nombre d'écarts avant et maintenant" width="850">
+</picture>
 
 ### Ajouter le test à ton projet
 
@@ -120,6 +139,7 @@ Un signal indique où regarder, sans prouver une erreur. Il apparaît dans le ra
 - L'outil montre des écarts, pas des intentions : une exception peut être voulue. Désactive alors la règle.
 - Il ne peut pas savoir si un test a été écrit avant le code (TDD), ni si un scénario décrit bien le besoin (BDD).
 - Dans un projet à plusieurs modules Maven ou Gradle, place le test dans le module qui dépend de tous les autres.
+- Une classe renommée ou déplacée apparaît dans l'évolution comme un écart corrigé et un nouveau.
 - ArchUnit s'arrête à 100 cycles par règle.
 - Sur plusieurs milliers de classes, l'analyse peut dépasser une minute.
 
